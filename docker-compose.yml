@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: ems-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ems_user
+      POSTGRES_PASSWORD: Ems@123
+      POSTGRES_DB: employee_management_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ems_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  ems_postgres_data:

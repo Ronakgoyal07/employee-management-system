@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Roles define user permissions
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+
+  users       User[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Users store login and authentication information
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  roleId       String   @db.Uuid
+  isActive     Boolean  @default(true)
+
+  role          Role       @relation(fields: [roleId], references: [id])
+  employee      Employee?
+  createdReports Report[]  @relation("ReportCreator")
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+// Departments contain multiple employees
+model Department {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Employee profile information
+model Employee {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  firstName    String
+  lastName     String
+  departmentId String?  @db.Uuid
+  designation  String
+  joiningDate  DateTime
+
+  user         User        @relation(fields: [userId], references: [id])
+  department   Department? @relation(fields: [departmentId], references: [id])
+  reports      Report[]
+
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+// Reports created by managers/admins for employees
+model Report {
+  id          String       @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  employeeId  String?      @db.Uuid
+  createdById String       @db.Uuid
+  status      ReportStatus @default(DRAFT)
+
+  employee    Employee?    @relation(fields: [employeeId], references: [id])
+  createdBy   User         @relation("ReportCreator", fields: [createdById], references: [id])
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
